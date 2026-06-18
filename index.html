@@ -12,506 +12,215 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue-50:#eff6ff;--blue-100:#dbeafe;--blue-500:#3b82f6;--blue-600:#2563eb;--blue-700:#1d4ed8;--blue-800:#1e40af;
+  --green-50:#f0fdf4;--green-500:#22c55e;--green-600:#16a34a;--green-700:#15803d;
+  --red-50:#fef2f2;--red-400:#f87171;--red-500:#ef4444;--red-600:#dc2626;
+  --amber-50:#fffbeb;--amber-500:#f59e0b;--amber-600:#d97706;--amber-700:#b45309;
+  --purple-50:#faf5ff;--purple-500:#a855f7;--purple-600:#9333ea;--purple-700:#7e22ce;
+  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;
+  --gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;--gray-700:#374151;
+  --gray-800:#1f2937;--gray-900:#111827;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--gray-100);color:var(--gray-800);min-height:100vh;padding-bottom:80px}
 
-  :root {
-    --blue-50: #eff6ff;
-    --blue-100: #dbeafe;
-    --blue-500: #3b82f6;
-    --blue-600: #2563eb;
-    --blue-700: #1d4ed8;
-    --blue-800: #1e40af;
-    --green-50: #f0fdf4;
-    --green-500: #22c55e;
-    --green-600: #16a34a;
-    --red-50: #fef2f2;
-    --red-400: #f87171;
-    --red-500: #ef4444;
-    --red-600: #dc2626;
-    --gray-50: #f9fafb;
-    --gray-100: #f3f4f6;
-    --gray-200: #e5e7eb;
-    --gray-300: #d1d5db;
-    --gray-400: #9ca3af;
-    --gray-500: #6b7280;
-    --gray-600: #4b5563;
-    --gray-700: #374151;
-    --gray-800: #1f2937;
-    --gray-900: #111827;
-    --daily-rate: 11;
-    --radius: 12px;
-    --radius-sm: 8px;
-    --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
-    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
-  }
+/* HEADER */
+.header{background:var(--blue-600);color:white;padding:16px 20px 20px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md)}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.app-title{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.app-subtitle{font-size:12px;opacity:.75;margin-top:1px}
+.header-actions{display:flex;gap:8px}
+.icon-btn{background:rgba(255,255,255,.15);border:none;border-radius:50%;width:36px;height:36px;color:white;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;-webkit-tap-highlight-color:transparent}
+.icon-btn:active{background:rgba(255,255,255,.3)}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--gray-100);
-    color: var(--gray-800);
-    min-height: 100vh;
-    padding-bottom: 80px;
-  }
+/* SALDO TOTAL */
+.saldo-total-bar{background:rgba(0,0,0,.15);border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.saldo-total-bar .lbl{font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:.5px}
+.saldo-total-bar .val{font-size:20px;font-weight:700}
+.saldo-total-bar .val.positivo{color:#bbf7d0}
+.saldo-total-bar .val.negativo{color:#fca5a5}
 
-  /* HEADER */
-  .header {
-    background: var(--blue-600);
-    color: white;
-    padding: 16px 20px 20px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: var(--shadow-md);
-  }
-  .header-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-  .app-title {
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.3px;
-  }
-  .app-subtitle {
-    font-size: 12px;
-    opacity: 0.75;
-    margin-top: 1px;
-  }
-  .settings-btn {
-    background: rgba(255,255,255,0.15);
-    border: none;
-    border-radius: 50%;
-    width: 36px; height: 36px;
-    color: white;
-    font-size: 18px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.15s;
-  }
-  .settings-btn:active { background: rgba(255,255,255,0.25); }
+/* PASSENGER CHIPS */
+.pass-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.pass-chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:2px solid transparent;transition:all .15s;background:rgba(255,255,255,.15);color:white;-webkit-tap-highlight-color:transparent}
+.chip.active{background:white;color:var(--blue-700);font-weight:600}
+.chip-add{background:rgba(255,255,255,.1);border:2px dashed rgba(255,255,255,.4);color:rgba(255,255,255,.8)}
 
-  /* SUMMARY CARDS */
-  .summary {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .card {
-    background: rgba(255,255,255,0.15);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    backdrop-filter: blur(8px);
-  }
-  .card-label {
-    font-size: 11px;
-    opacity: 0.75;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 3px;
-  }
-  .card-value {
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .card-sub {
-    font-size: 11px;
-    opacity: 0.65;
-    margin-top: 2px;
-  }
-  .card.highlight {
-    background: rgba(255,255,255,0.25);
-    grid-column: 1 / -1;
-  }
-  .card.highlight .card-value {
-    font-size: 28px;
-    color: #bbf7d0;
-  }
+/* MAIN */
+.main{padding:12px}
 
-  /* MAIN */
-  .main { padding: 16px; }
+/* CARDS */
+.cards-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.info-card{background:white;border-radius:var(--radius-sm);padding:10px;box-shadow:var(--shadow);text-align:center}
+.info-card .ic-lbl{font-size:10px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.info-card .ic-val{font-size:18px;font-weight:700;color:var(--gray-800);line-height:1}
+.info-card .ic-sub{font-size:10px;color:var(--gray-400);margin-top:2px}
+.info-card.green .ic-val{color:var(--green-600)}
+.info-card.red .ic-val{color:var(--red-500)}
+.info-card.blue .ic-val{color:var(--blue-600)}
 
-  /* MONTH NAV */
-  .month-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: white;
-    border-radius: var(--radius);
-    padding: 12px 16px;
-    margin-bottom: 12px;
-    box-shadow: var(--shadow);
-  }
-  .nav-btn {
-    background: var(--gray-100);
-    border: 1px solid var(--gray-200);
-    border-radius: 50%;
-    width: 36px; height: 36px;
-    font-size: 16px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    color: var(--gray-600);
-    transition: background 0.15s;
-  }
-  .nav-btn:active { background: var(--gray-200); }
-  .month-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--gray-800);
-    text-transform: capitalize;
-  }
+/* MONTH NAV */
+.month-nav{display:flex;align-items:center;justify-content:space-between;background:white;border-radius:var(--radius);padding:10px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.nav-btn{background:var(--gray-100);border:1px solid var(--gray-200);border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-600);-webkit-tap-highlight-color:transparent}
+.nav-btn:active{background:var(--gray-200)}
+.month-title{font-size:15px;font-weight:600;color:var(--gray-800);text-transform:capitalize}
 
-  /* CALENDAR */
-  .calendar-wrap {
-    background: white;
-    border-radius: var(--radius);
-    padding: 16px;
-    box-shadow: var(--shadow);
-    margin-bottom: 12px;
-  }
-  .cal-header {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    margin-bottom: 8px;
-  }
-  .cal-dow {
-    text-align: center;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--gray-400);
-    text-transform: uppercase;
-    padding: 4px 0;
-  }
-  .cal-dow.weekend { color: var(--red-400); }
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
-  .cal-day {
-    aspect-ratio: 1;
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.12s;
-    position: relative;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    border: 2px solid transparent;
-  }
-  .cal-day:empty { cursor: default; }
-  .cal-day.workday {
-    background: var(--blue-50);
-    color: var(--blue-700);
-    border-color: var(--blue-100);
-  }
-  .cal-day.workday:active { transform: scale(0.92); }
-  .cal-day.absent {
-    background: var(--red-50);
-    color: var(--red-600);
-    border-color: #fecaca;
-    text-decoration: line-through;
-  }
-  .cal-day.weekend {
-    color: var(--gray-300);
-    background: transparent;
-    cursor: default;
-    font-size: 12px;
-  }
-  .cal-day.today {
-    border-color: var(--blue-500);
-    font-weight: 700;
-  }
-  .cal-day.today.workday { border-color: var(--blue-600); }
-  .cal-day.past-workday {
-    background: var(--green-50);
-    color: var(--green-600);
-    border-color: #bbf7d0;
-  }
-  .cal-day.future {
-    background: var(--gray-50);
-    color: var(--gray-400);
-  }
+/* CALENDAR */
+.calendar-wrap{background:white;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px}
+.cal-dow{text-align:center;font-size:10px;font-weight:600;color:var(--gray-400);text-transform:uppercase;padding:4px 0}
+.cal-dow.weekend{color:var(--red-400)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day{aspect-ratio:1;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;border:2px solid transparent;user-select:none;-webkit-tap-highlight-color:transparent}
+.cal-day.workday{background:var(--blue-50);color:var(--blue-700);border-color:var(--blue-100)}
+.cal-day.workday:active{transform:scale(.9)}
+.cal-day.absent{background:var(--red-50);color:var(--red-600);border-color:#fecaca;text-decoration:line-through}
+.cal-day.weekend{color:var(--gray-300);background:transparent;cursor:default;font-size:11px}
+.cal-day.today{border-color:var(--blue-500);font-weight:700}
+.cal-day.past-workday{background:var(--green-50);color:var(--green-600);border-color:#bbf7d0}
+.cal-day.future{background:var(--gray-50);color:var(--gray-400)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--gray-100)}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--gray-500)}
+.legend-dot{width:9px;height:9px;border-radius:3px;border:1.5px solid}
 
-  /* LEGEND */
-  .legend {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--gray-100);
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    color: var(--gray-500);
-  }
-  .legend-dot {
-    width: 10px; height: 10px;
-    border-radius: 3px;
-    border: 1.5px solid;
-  }
+/* SECTION */
+.section-title{font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;margin-top:14px;padding:0 2px}
 
-  /* MONTH LIST */
-  .section-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gray-500);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-    margin-top: 16px;
-    padding: 0 4px;
-  }
-  .month-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .month-row {
-    background: white;
-    border-radius: var(--radius-sm);
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-    transition: background 0.12s;
-    border-left: 3px solid transparent;
-  }
-  .month-row:active { background: var(--gray-50); }
-  .month-row.current-month { border-left-color: var(--blue-500); }
-  .month-row-left {}
-  .month-row-name {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--gray-800);
-    text-transform: capitalize;
-  }
-  .month-row-meta {
-    font-size: 11px;
-    color: var(--gray-400);
-    margin-top: 1px;
-  }
-  .month-row-right {
-    text-align: right;
-  }
-  .month-row-total {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--blue-700);
-  }
-  .month-row-absent {
-    font-size: 11px;
-    color: var(--red-500);
-    margin-top: 1px;
-  }
+/* ABASTECIMENTO */
+.abast-list{display:flex;flex-direction:column;gap:8px}
+.abast-item{background:white;border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.abast-icon{font-size:22px;flex-shrink:0}
+.abast-info{flex:1}
+.abast-desc{font-size:14px;font-weight:500;color:var(--gray-800)}
+.abast-date{font-size:11px;color:var(--gray-400);margin-top:1px}
+.abast-val{font-size:15px;font-weight:700;color:var(--amber-600)}
+.abast-del{background:none;border:none;color:var(--gray-300);font-size:18px;cursor:pointer;padding:4px;-webkit-tap-highlight-color:transparent}
+.abast-del:active{color:var(--red-500)}
+.empty-state{text-align:center;padding:32px 16px;color:var(--gray-400);font-size:14px}
 
-  /* BOTTOM NAV */
-  .bottom-nav {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: white;
-    border-top: 1px solid var(--gray-200);
-    display: flex;
-    z-index: 100;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .nav-tab {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    padding: 10px 0 8px;
-    font-size: 10px;
-    color: var(--gray-400);
-    cursor: pointer;
-    transition: color 0.12s;
-    border: none;
-    background: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .nav-tab.active { color: var(--blue-600); }
-  .nav-icon { font-size: 22px; line-height: 1; }
+/* HISTORICO */
+.month-list{display:flex;flex-direction:column;gap:8px}
+.month-row{background:white;border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);cursor:pointer;border-left:3px solid transparent;-webkit-tap-highlight-color:transparent}
+.month-row.current-month{border-left-color:var(--blue-500)}
+.month-row-name{font-size:14px;font-weight:500;color:var(--gray-800);text-transform:capitalize}
+.month-row-meta{font-size:11px;color:var(--gray-400);margin-top:1px}
+.month-row-total{font-size:15px;font-weight:700;color:var(--blue-700);text-align:right}
+.month-row-absent{font-size:11px;color:var(--red-500);margin-top:1px;text-align:right}
 
-  /* MODAL / SETTINGS */
-  .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.45);
-    z-index: 200;
-    align-items: flex-end;
-  }
-  .overlay.open { display: flex; }
-  .sheet {
-    background: white;
-    border-radius: 20px 20px 0 0;
-    padding: 20px;
-    width: 100%;
-    max-height: 85vh;
-    overflow-y: auto;
-    animation: slideUp 0.2s ease;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(40px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
-  .sheet-handle {
-    width: 36px; height: 4px;
-    background: var(--gray-200);
-    border-radius: 2px;
-    margin: 0 auto 16px;
-  }
-  .sheet-title {
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--gray-800);
-    margin-bottom: 16px;
-  }
-  .field-label {
-    font-size: 13px;
-    color: var(--gray-500);
-    margin-bottom: 6px;
-    margin-top: 14px;
-  }
-  .field-input {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1.5px solid var(--gray-200);
-    border-radius: var(--radius-sm);
-    font-size: 16px;
-    color: var(--gray-800);
-    outline: none;
-    transition: border-color 0.15s;
-    background: white;
-  }
-  .field-input:focus { border-color: var(--blue-500); }
-  .btn-primary {
-    background: var(--blue-600);
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 14px;
-    font-size: 15px;
-    font-weight: 600;
-    width: 100%;
-    cursor: pointer;
-    margin-top: 20px;
-    transition: background 0.15s;
-  }
-  .btn-primary:active { background: var(--blue-700); }
+/* PAINEL GERAL */
+.resumo-geral{display:flex;flex-direction:column;gap:8px}
+.resumo-pass{background:white;border-radius:var(--radius-sm);padding:12px 14px;box-shadow:var(--shadow)}
+.resumo-pass-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.resumo-pass-nome{font-size:14px;font-weight:600;color:var(--gray-800)}
+.resumo-pass-total{font-size:16px;font-weight:700;color:var(--blue-700)}
+.resumo-pass-detail{font-size:11px;color:var(--gray-400)}
+.divider{height:1px;background:var(--gray-100);margin:8px 0}
+.saldo-box{background:white;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.saldo-box-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+.saldo-box-row .lbl{font-size:13px;color:var(--gray-500)}
+.saldo-box-row .val{font-size:14px;font-weight:600;color:var(--gray-800)}
+.saldo-box-row.total-row{border-top:2px solid var(--gray-100);margin-top:4px;padding-top:10px}
+.saldo-box-row.total-row .lbl{font-size:14px;font-weight:600;color:var(--gray-700)}
+.saldo-box-row.total-row .val{font-size:18px;font-weight:700}
+.val.green{color:var(--green-600)}
+.val.red{color:var(--red-500)}
 
-  /* TOAST */
-  .toast {
-    position: fixed;
-    bottom: 90px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--gray-800);
-    color: white;
-    padding: 10px 18px;
-    border-radius: 20px;
-    font-size: 13px;
-    opacity: 0;
-    transition: all 0.2s;
-    z-index: 300;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* FAB */
+.fab{position:fixed;bottom:88px;right:16px;background:var(--blue-600);color:white;border:none;border-radius:50%;width:52px;height:52px;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.4);display:flex;align-items:center;justify-content:center;z-index:90;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.fab:active{transform:scale(.92)}
 
-  /* TABS VIEWS */
-  .view { display: none; }
-  .view.active { display: block; }
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--gray-200);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 7px;font-size:10px;color:var(--gray-400);cursor:pointer;transition:color .12s;border:none;background:none;-webkit-tap-highlight-color:transparent}
+.nav-tab.active{color:var(--blue-600)}
+.nav-icon{font-size:20px;line-height:1}
 
-  /* INSTALL BANNER */
-  .install-banner {
-    background: linear-gradient(135deg, var(--blue-600), var(--blue-800));
-    color: white;
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: var(--shadow-md);
-  }
-  .install-icon { font-size: 28px; flex-shrink: 0; }
-  .install-text { flex: 1; }
-  .install-text h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-  .install-text p { font-size: 12px; opacity: 0.8; }
-  .install-btn {
-    background: white;
-    color: var(--blue-700);
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .install-close {
-    background: none; border: none; color: white; opacity: 0.6;
-    font-size: 18px; cursor: pointer; padding: 4px;
-  }
+/* OVERLAY / SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end}
+.overlay.open{display:flex}
+.sheet{background:white;border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:90vh;overflow-y:auto;animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px;margin:0 auto 16px}
+.sheet-title{font-size:17px;font-weight:600;color:var(--gray-800);margin-bottom:16px}
+.field-label{font-size:13px;color:var(--gray-500);margin-bottom:5px;margin-top:12px}
+.field-input{width:100%;padding:11px 13px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:16px;color:var(--gray-800);outline:none;transition:border-color .15s;background:white}
+.field-input:focus{border-color:var(--blue-500)}
+.btn-row{display:flex;gap:8px;margin-top:16px}
+.btn-primary{background:var(--blue-600);color:white;border:none;border-radius:var(--radius-sm);padding:13px;font-size:15px;font-weight:600;flex:1;cursor:pointer;transition:background .15s}
+.btn-primary:active{background:var(--blue-700)}
+.btn-danger{background:var(--red-50);color:var(--red-600);border:1.5px solid #fecaca;border-radius:var(--radius-sm);padding:13px;font-size:15px;font-weight:600;flex:1;cursor:pointer}
+.btn-secondary{background:var(--gray-100);color:var(--gray-600);border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:13px;font-size:15px;font-weight:600;flex:1;cursor:pointer}
+
+/* TOAST */
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gray-800);color:white;padding:9px 18px;border-radius:20px;font-size:13px;opacity:0;transition:all .2s;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* VIEWS */
+.view{display:none}
+.view.active{display:block}
+
+/* install banner */
+.install-banner{background:linear-gradient(135deg,var(--blue-600),var(--blue-800));color:white;border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-md)}
+.install-banner h3{font-size:13px;font-weight:600;margin-bottom:1px}
+.install-banner p{font-size:11px;opacity:.8}
+.install-btn{background:white;color:var(--blue-700);border:none;border-radius:var(--radius-sm);padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.install-close{background:none;border:none;color:white;opacity:.6;font-size:18px;cursor:pointer;padding:4px;margin-left:auto}
+
+/* passageiro list no sheet */
+.pass-list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.pass-list-item:last-child{border-bottom:none}
+.pass-list-nome{font-size:14px;color:var(--gray-800)}
+.pass-list-actions{display:flex;gap:8px}
+.pill-btn{background:var(--gray-100);border:none;border-radius:20px;padding:5px 12px;font-size:12px;color:var(--gray-600);cursor:pointer}
+.pill-btn.del{background:var(--red-50);color:var(--red-600)}
 </style>
 </head>
 <body>
 
+<!-- HEADER -->
 <div class="header">
   <div class="header-top">
     <div>
       <div class="app-title">🚌 Passagem</div>
-      <div class="app-subtitle" id="header-subtitle">Carregando...</div>
+      <div class="app-subtitle" id="header-sub">Carregando...</div>
     </div>
-    <button class="settings-btn" onclick="openSettings()" aria-label="Configurações">⚙️</button>
-  </div>
-  <div class="summary" id="summary-cards">
-    <div class="card highlight">
-      <div class="card-label">Saldo do mês atual</div>
-      <div class="card-value" id="card-saldo">R$ 0,00</div>
-      <div class="card-sub" id="card-saldo-sub">calculando...</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Dias trabalhados</div>
-      <div class="card-value" id="card-dias">0</div>
-      <div class="card-sub" id="card-dias-sub">de 0 úteis</div>
-    </div>
-    <div class="card">
-      <div class="card-label">Faltas este mês</div>
-      <div class="card-value" id="card-faltas">0</div>
-      <div class="card-sub">dias marcados</div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openPassSheet()" title="Passageiros">👥</button>
+      <button class="icon-btn" onclick="openSettings()" title="Configurações">⚙️</button>
     </div>
   </div>
+  <!-- Saldo total -->
+  <div class="saldo-total-bar">
+    <div>
+      <div class="lbl">Saldo total</div>
+      <div style="font-size:10px;opacity:.65" id="saldo-detalhe">passagens − abastecimentos</div>
+    </div>
+    <div class="val" id="saldo-total-val">R$ 0,00</div>
+  </div>
+  <!-- Chips passageiros -->
+  <div class="pass-chips" id="pass-chips"></div>
 </div>
 
+<!-- MAIN -->
 <div class="main">
 
   <!-- VIEW: CALENDÁRIO -->
   <div class="view active" id="view-cal">
-
     <div id="install-banner" class="install-banner" style="display:none">
-      <div class="install-icon">📱</div>
-      <div class="install-text">
-        <h3>Instalar no celular</h3>
-        <p>Acesso rápido como um app nativo</p>
+      <div style="flex:1">
+        <h3>📱 Instalar no celular</h3>
+        <p>Acesso rápido como app nativo</p>
       </div>
       <button class="install-btn" onclick="installApp()">Instalar</button>
       <button class="install-close" onclick="hideBanner()">✕</button>
     </div>
+
+    <div class="cards-row" id="cards-row"></div>
 
     <div class="month-nav">
       <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
@@ -531,18 +240,22 @@
       </div>
       <div class="cal-grid" id="cal-grid"></div>
       <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:var(--green-50);border-color:#bbf7d0"></div> Trabalhado</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--blue-50);border-color:var(--blue-100)"></div> Futuro</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--red-50);border-color:#fecaca"></div> Falta</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green-50);border-color:#bbf7d0"></div>Trabalhado</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue-50);border-color:var(--blue-100)"></div>Futuro</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red-50);border-color:#fecaca"></div>Falta</div>
       </div>
     </div>
 
-    <!-- info do mês selecionado (quando não é o atual) -->
-    <div id="month-info-box" style="display:none; background:white; border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow); margin-bottom:12px;">
-      <div style="font-size:13px; color:var(--gray-500); margin-bottom:6px;">Resumo do mês</div>
+    <div id="month-info-box" style="display:none;background:white;border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px">
       <div id="month-info-content"></div>
     </div>
+  </div>
 
+  <!-- VIEW: ABASTECIMENTO -->
+  <div class="view" id="view-abast">
+    <div class="saldo-box" id="saldo-box"></div>
+    <div class="section-title">Registros de abastecimento</div>
+    <div class="abast-list" id="abast-list"></div>
   </div>
 
   <!-- VIEW: HISTÓRICO -->
@@ -551,370 +264,668 @@
     <div class="month-list" id="month-list"></div>
   </div>
 
+  <!-- VIEW: RESUMO GERAL -->
+  <div class="view" id="view-geral">
+    <div class="section-title">Resumo por passageiro</div>
+    <div class="resumo-geral" id="resumo-geral"></div>
+  </div>
+
 </div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="fabAction()">＋</button>
 
 <!-- BOTTOM NAV -->
 <div class="bottom-nav">
   <button class="nav-tab active" id="tab-cal" onclick="setView('cal')">
-    <span class="nav-icon">📅</span>
-    <span>Calendário</span>
+    <span class="nav-icon">📅</span><span>Calendário</span>
+  </button>
+  <button class="nav-tab" id="tab-abast" onclick="setView('abast')">
+    <span class="nav-icon">⛽</span><span>Abast.</span>
   </button>
   <button class="nav-tab" id="tab-hist" onclick="setView('hist')">
-    <span class="nav-icon">📊</span>
-    <span>Histórico</span>
+    <span class="nav-icon">📊</span><span>Histórico</span>
+  </button>
+  <button class="nav-tab" id="tab-geral" onclick="setView('geral')">
+    <span class="nav-icon">👥</span><span>Geral</span>
   </button>
 </div>
 
-<!-- SETTINGS SHEET -->
-<div class="overlay" id="settings-overlay" onclick="closeSettings(event)">
+<!-- SHEET: PASSAGEIROS -->
+<div class="overlay" id="pass-overlay" onclick="closeOverlay('pass-overlay',event)">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-title">Configurações</div>
+    <div class="sheet-title">Passageiros</div>
+    <div id="pass-list-content"></div>
+    <div style="margin-top:14px;border-top:1px solid var(--gray-100);padding-top:14px">
+      <div class="field-label">Adicionar passageiro</div>
+      <input class="field-input" type="text" id="input-novo-pass" placeholder="Nome do passageiro">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1">
+          <div class="field-label" style="margin-top:0">Valor/dia (R$)</div>
+          <input class="field-input" type="number" id="input-novo-valor" step="0.01" placeholder="11.00" value="11">
+        </div>
+        <div style="flex:1">
+          <div class="field-label" style="margin-top:0">Início</div>
+          <input class="field-input" type="month" id="input-novo-inicio">
+        </div>
+      </div>
+      <button class="btn-primary" style="margin-top:10px;width:100%" onclick="addPassageiro()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: EDITAR PASSAGEIRO -->
+<div class="overlay" id="edit-pass-overlay" onclick="closeOverlay('edit-pass-overlay',event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Editar passageiro</div>
+    <input type="hidden" id="edit-pass-id">
+    <div class="field-label">Nome</div>
+    <input class="field-input" type="text" id="edit-pass-nome">
     <div class="field-label">Valor por dia (R$)</div>
-    <input class="field-input" type="number" id="input-valor" step="0.01" placeholder="11.00">
-    <div class="field-label">Seu nome (opcional)</div>
-    <input class="field-input" type="text" id="input-nome" placeholder="Ex: João">
-    <div class="field-label">Data de início do trabalho</div>
-    <input class="field-input" type="month" id="input-inicio">
-    <button class="btn-primary" onclick="saveSettings()">Salvar</button>
+    <input class="field-input" type="number" id="edit-pass-valor" step="0.01">
+    <div class="field-label">Mês de início</div>
+    <input class="field-input" type="month" id="edit-pass-inicio">
+    <div class="btn-row">
+      <button class="btn-danger" onclick="deletePassageiro()">Excluir</button>
+      <button class="btn-primary" onclick="savePassageiro()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: NOVO ABASTECIMENTO -->
+<div class="overlay" id="abast-overlay" onclick="closeOverlay('abast-overlay',event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⛽ Registrar abastecimento</div>
+    <div class="field-label">Descrição (opcional)</div>
+    <input class="field-input" type="text" id="abast-desc" placeholder="Ex: Gasolina, Álcool...">
+    <div class="field-label">Valor (R$)</div>
+    <input class="field-input" type="number" id="abast-valor" step="0.01" placeholder="0,00">
+    <div class="field-label">Data</div>
+    <input class="field-input" type="date" id="abast-data">
+    <button class="btn-primary" style="margin-top:16px;width:100%" onclick="saveAbast()">Registrar</button>
+  </div>
+</div>
+
+<!-- SHEET: SETTINGS -->
+<div class="overlay" id="settings-overlay" onclick="closeOverlay('settings-overlay',event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⚙️ Configurações</div>
+    <div class="field-label">Seu nome</div>
+    <input class="field-input" type="text" id="cfg-nome" placeholder="Ex: João">
+    <div style="margin-top:16px;padding:12px;background:var(--red-50);border-radius:var(--radius-sm)">
+      <div style="font-size:13px;font-weight:600;color:var(--red-600);margin-bottom:4px">⚠️ Zona de perigo</div>
+      <div style="font-size:12px;color:var(--red-500);margin-bottom:10px">Apaga todos os dados permanentemente.</div>
+      <button class="btn-danger" style="width:100%" onclick="resetTudo()">Apagar todos os dados</button>
+    </div>
+    <button class="btn-primary" style="margin-top:12px;width:100%" onclick="saveSettings()">Salvar</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = 'passagem_v1';
-
-let state = {
-  valorDia: 11,
-  nome: '',
-  inicioMes: null,
-  inicioAno: null,
-  absences: {}
-};
-
-let viewMonth, viewYear;
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...state, ...JSON.parse(raw) };
-  } catch(e) {}
-  const now = new Date();
-  if (!state.inicioMes) {
-    state.inicioMes = now.getMonth();
-    state.inicioAno = now.getFullYear();
-  }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function isWeekend(y, m, d) {
-  const dow = new Date(y, m, d).getDay();
-  return dow === 0 || dow === 6;
-}
-
-function daysInMonth(y, m) {
-  return new Date(y, m + 1, 0).getDate();
-}
-
-function getWorkdays(y, m) {
-  const total = daysInMonth(y, m);
-  let count = 0;
-  for (let d = 1; d <= total; d++) if (!isWeekend(y, m, d)) count++;
-  return count;
-}
-
-function getAbsences(y, m) {
-  const key = `${y}-${String(m+1).padStart(2,'0')}`;
-  return state.absences[key] || [];
-}
-
-function setAbsence(y, m, d, absent) {
-  const key = `${y}-${String(m+1).padStart(2,'0')}`;
-  if (!state.absences[key]) state.absences[key] = [];
-  const arr = state.absences[key];
-  const idx = arr.indexOf(d);
-  if (absent && idx === -1) arr.push(d);
-  if (!absent && idx > -1) arr.splice(idx, 1);
-  saveState();
-}
-
-function formatBRL(val) {
-  return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
-
+const SK = 'passagem_v2';
 const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
-function getMonthsRange() {
+// STATE
+// passageiros: [{id, nome, valorDia, inicioMes, inicioAno}]
+// absences: { passId: { 'YYYY-MM': [days] } }
+// abastecimentos: [{id, desc, valor, data}]
+let state = {
+  nomeAdmin: '',
+  passageiros: [],
+  absences: {},
+  abastecimentos: []
+};
+
+let currentPassId = null;
+let viewMonth, viewYear;
+let currentView = 'cal';
+
+/* ── PERSISTENCE ── */
+function load() {
+  try {
+    const r = localStorage.getItem(SK);
+    if (r) state = { ...state, ...JSON.parse(r) };
+  } catch(e) {}
+  if (state.passageiros.length === 0) {
+    // passageiro padrão
+    const now = new Date();
+    state.passageiros.push({
+      id: uid(), nome: 'Passageiro 1',
+      valorDia: 11,
+      inicioMes: now.getMonth(), inicioAno: now.getFullYear()
+    });
+    save();
+  }
+  currentPassId = state.passageiros[0].id;
+}
+function save() { localStorage.setItem(SK, JSON.stringify(state)); }
+function uid() { return Math.random().toString(36).slice(2,9); }
+
+/* ── HELPERS ── */
+function isWeekend(y,m,d) { const w=new Date(y,m,d).getDay(); return w===0||w===6; }
+function daysInMonth(y,m) { return new Date(y,m+1,0).getDate(); }
+function getWorkdays(y,m) {
+  let c=0;
+  for(let d=1;d<=daysInMonth(y,m);d++) if(!isWeekend(y,m,d)) c++;
+  return c;
+}
+function getAbsences(pid,y,m) {
+  const k=`${y}-${String(m+1).padStart(2,'0')}`;
+  return (state.absences[pid]||{})[k]||[];
+}
+function setAbsence(pid,y,m,d,absent) {
+  const k=`${y}-${String(m+1).padStart(2,'0')}`;
+  if(!state.absences[pid]) state.absences[pid]={};
+  if(!state.absences[pid][k]) state.absences[pid][k]=[];
+  const arr=state.absences[pid][k];
+  const idx=arr.indexOf(d);
+  if(absent&&idx===-1) arr.push(d);
+  if(!absent&&idx>-1) arr.splice(idx,1);
+  save();
+}
+function formatBRL(v) { return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function formatDate(iso) {
+  if(!iso) return '';
+  const [y,m,d]=iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function getPass(id) { return state.passageiros.find(p=>p.id===id); }
+
+function calcMonth(pid, y, m) {
+  const pass = getPass(pid);
+  if (!pass) return null;
   const now = new Date();
-  const result = [];
-  let y = state.inicioAno, m = state.inicioMes;
-  const maxY = now.getFullYear(), maxM = now.getMonth();
-  while (y < maxY || (y === maxY && m <= maxM)) {
-    result.push({ y, m });
-    m++;
-    if (m > 11) { m = 0; y++; }
+  const isCur = y===now.getFullYear() && m===now.getMonth();
+  // só conta meses desde o início do passageiro
+  if (y < pass.inicioAno || (y===pass.inicioAno && m < pass.inicioMes)) return null;
+  const workdays = getWorkdays(y,m);
+  const absences = getAbsences(pid,y,m);
+  const absentCount = absences.filter(d=>!isWeekend(y,m,d)).length;
+  let worked=0, future=0;
+  if(isCur) {
+    const today=now.getDate();
+    for(let d=1;d<=daysInMonth(y,m);d++) {
+      if(isWeekend(y,m,d)) continue;
+      if(d<=today) { if(!absences.includes(d)) worked++; }
+      else future++;
+    }
+  } else { worked=workdays-absentCount; }
+  return { workdays, absentCount, worked, future,
+    total: worked*pass.valorDia,
+    estimado: (worked+future)*pass.valorDia,
+    isCur };
+}
+
+function totalPassageiro(pid) {
+  const pass = getPass(pid);
+  if(!pass) return 0;
+  const now = new Date();
+  let total = 0;
+  let y=pass.inicioAno, m=pass.inicioMes;
+  while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())) {
+    const c = calcMonth(pid,y,m);
+    if(c) total += c.total;
+    m++; if(m>11){m=0;y++;}
+  }
+  return total;
+}
+
+function totalAbastecimentos() {
+  return state.abastecimentos.reduce((s,a)=>s+a.valor,0);
+}
+
+function saldoTotal() {
+  const passTotal = state.passageiros.reduce((s,p)=>s+totalPassageiro(p.id),0);
+  return passTotal - totalAbastecimentos();
+}
+
+function getMonthsRange(pid) {
+  const pass = getPass(pid);
+  if(!pass) return [];
+  const now = new Date();
+  const result=[];
+  let y=pass.inicioAno, m=pass.inicioMes;
+  while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())) {
+    result.push({y,m});
+    m++; if(m>11){m=0;y++;}
   }
   return result;
 }
 
-function calcMonth(y, m) {
-  const now = new Date();
-  const isCurrentMonth = (y === now.getFullYear() && m === now.getMonth());
-  const workdays = getWorkdays(y, m);
-  const absences = getAbsences(y, m);
-  const absentCount = absences.filter(d => !isWeekend(y, m, d)).length;
-  let workedDays = 0;
-  let futureDays = 0;
-  if (isCurrentMonth) {
-    const today = now.getDate();
-    for (let d = 1; d <= daysInMonth(y, m); d++) {
-      if (isWeekend(y, m, d)) continue;
-      if (d <= today) {
-        if (!absences.includes(d)) workedDays++;
-      } else {
-        futureDays++;
-      }
-    }
-  } else {
-    workedDays = workdays - absentCount;
-  }
-  return {
-    workdays,
-    absentCount,
-    effectiveDays: workedDays,
-    futureDays,
-    total: workedDays * state.valorDia,
-    totalEstimado: (workedDays + futureDays) * state.valorDia,
-    isCurrentMonth
-  };
+/* ── RENDER ── */
+function renderAll() {
+  renderChips();
+  renderHeader();
+  renderCalendar();
+  if(currentView==='abast') renderAbast();
+  if(currentView==='hist') renderHistory();
+  if(currentView==='geral') renderGeral();
+}
+
+function renderChips() {
+  const el = document.getElementById('pass-chips');
+  el.innerHTML = '';
+  state.passageiros.forEach(p => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (p.id===currentPassId?' active':'');
+    c.textContent = p.nome;
+    c.onclick = () => { currentPassId=p.id; renderAll(); };
+    el.appendChild(c);
+  });
+  const add = document.createElement('div');
+  add.className = 'chip chip-add';
+  add.textContent = '+ Novo';
+  add.onclick = () => openPassSheet();
+  el.appendChild(add);
 }
 
 function renderHeader() {
   const now = new Date();
-  const { effectiveDays, workdays, absentCount, total, futureDays, totalEstimado } = calcMonth(now.getFullYear(), now.getMonth());
-  const workedSoFar = effectiveDays;
+  const pass = getPass(currentPassId);
+  document.getElementById('header-sub').textContent = pass ? pass.nome : '';
 
-  document.getElementById('card-saldo').textContent = formatBRL(total);
-  const estimado = totalEstimado || total;
-  document.getElementById('card-saldo-sub').textContent = futureDays > 0
-    ? `até hoje · estimativa: ${formatBRL(estimado)}`
-    : `mês completo · ${MONTHS_PT[now.getMonth()].toLowerCase()}`;
-  document.getElementById('card-dias').textContent = workedSoFar;
-  document.getElementById('card-dias-sub').textContent = `de ${workdays} úteis`;
-  document.getElementById('card-faltas').textContent = absentCount;
-  document.getElementById('header-subtitle').textContent = state.nome ? `Olá, ${state.nome}!` : 'Controle de passagem';
+  // saldo total
+  const saldo = saldoTotal();
+  const el = document.getElementById('saldo-total-val');
+  el.textContent = formatBRL(saldo);
+  el.className = 'val ' + (saldo>=0?'positivo':'negativo');
+
+  const passTotal = state.passageiros.reduce((s,p)=>s+totalPassageiro(p.id),0);
+  const gastosTotal = totalAbastecimentos();
+  document.getElementById('saldo-detalhe').textContent =
+    `${formatBRL(passTotal)} − ${formatBRL(gastosTotal)}`;
+
+  // cards do passageiro atual
+  const c = calcMonth(currentPassId, now.getFullYear(), now.getMonth());
+  const row = document.getElementById('cards-row');
+  if(!c) { row.innerHTML=''; return; }
+  row.innerHTML = `
+    <div class="info-card green">
+      <div class="ic-lbl">Ganho hoje</div>
+      <div class="ic-val">${formatBRL(c.total)}</div>
+      <div class="ic-sub">mês atual</div>
+    </div>
+    <div class="info-card blue">
+      <div class="ic-lbl">Dias trab.</div>
+      <div class="ic-val">${c.worked}</div>
+      <div class="ic-sub">de ${c.workdays}</div>
+    </div>
+    <div class="info-card red">
+      <div class="ic-lbl">Faltas</div>
+      <div class="ic-val">${c.absentCount}</div>
+      <div class="ic-sub">este mês</div>
+    </div>
+  `;
 }
 
 function renderCalendar() {
   const now = new Date();
-  const y = viewYear, m = viewMonth;
-  const firstDow = new Date(y, m, 1).getDay();
-  const total = daysInMonth(y, m);
-  const absences = getAbsences(y, m);
-  const isCurrentMonth = (y === now.getFullYear() && m === now.getMonth());
+  const y=viewYear, m=viewMonth;
+  const pass = getPass(currentPassId);
+  if(!pass) return;
+  const firstDow = new Date(y,m,1).getDay();
+  const total = daysInMonth(y,m);
+  const absences = getAbsences(currentPassId,y,m);
+  const isCur = y===now.getFullYear()&&m===now.getMonth();
   const today = now.getDate();
 
   document.getElementById('month-title').textContent = `${MONTHS_PT[m]} ${y}`;
-
   const grid = document.getElementById('cal-grid');
-  grid.innerHTML = '';
+  grid.innerHTML='';
 
-  for (let i = 0; i < firstDow; i++) {
-    const blank = document.createElement('div');
-    blank.className = 'cal-day';
-    grid.appendChild(blank);
+  for(let i=0;i<firstDow;i++) {
+    const b=document.createElement('div'); b.className='cal-day'; grid.appendChild(b);
   }
-
-  for (let d = 1; d <= total; d++) {
-    const cell = document.createElement('div');
-    cell.textContent = d;
-
-    if (isWeekend(y, m, d)) {
-      cell.className = 'cal-day weekend';
+  for(let d=1;d<=total;d++) {
+    const cell=document.createElement('div');
+    cell.textContent=d;
+    if(isWeekend(y,m,d)) {
+      cell.className='cal-day weekend';
     } else {
-      const isAbsent = absences.includes(d);
-      const isPast = isCurrentMonth ? d < today : true;
-      const isFuture = isCurrentMonth ? d > today : false;
-      const isToday = isCurrentMonth && d === today;
-
-      let cls = 'cal-day';
-      if (isToday) cls += ' today';
-      if (isAbsent) {
-        cls += ' absent';
-      } else if (isFuture) {
-        cls += ' future workday';
-      } else if (isPast || isToday) {
-        cls += ' past-workday workday';
-      } else {
-        cls += ' workday';
-      }
-      cell.className = cls;
-
-      const _d = d, _y = y, _m = m;
-      cell.addEventListener('click', () => toggleDay(_y, _m, _d));
+      const isAbs=absences.includes(d);
+      const isPast=isCur?d<today:true;
+      const isFut=isCur?d>today:false;
+      const isToday=isCur&&d===today;
+      let cls='cal-day';
+      if(isToday) cls+=' today';
+      if(isAbs) cls+=' absent';
+      else if(isFut) cls+=' future workday';
+      else if(isPast||isToday) cls+=' past-workday workday';
+      else cls+=' workday';
+      cell.className=cls;
+      const _d=d,_y=y,_m=m;
+      cell.addEventListener('click',()=>toggleDay(_y,_m,_d));
     }
     grid.appendChild(cell);
   }
 
-  const calc = calcMonth(y, m);
-  const infoBox = document.getElementById('month-info-box');
-  if (!isCurrentMonth) {
-    infoBox.style.display = 'block';
-    document.getElementById('month-info-content').innerHTML = `
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div style="text-align:center; background:var(--blue-50); border-radius:8px; padding:10px;">
-          <div style="font-size:11px; color:var(--gray-500); margin-bottom:2px;">Dias pagos</div>
-          <div style="font-size:20px; font-weight:700; color:var(--blue-700)">${calc.effectiveDays}</div>
+  const info = document.getElementById('month-info-box');
+  const c = calcMonth(currentPassId,y,m);
+  if(!isCur && c) {
+    info.style.display='block';
+    document.getElementById('month-info-content').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="text-align:center;background:var(--blue-50);border-radius:8px;padding:10px">
+          <div style="font-size:10px;color:var(--gray-500);margin-bottom:2px">Dias pagos</div>
+          <div style="font-size:20px;font-weight:700;color:var(--blue-700)">${c.worked}</div>
         </div>
-        <div style="text-align:center; background:var(--green-50); border-radius:8px; padding:10px;">
-          <div style="font-size:11px; color:var(--gray-500); margin-bottom:2px;">Total</div>
-          <div style="font-size:20px; font-weight:700; color:var(--green-600)">${formatBRL(calc.total)}</div>
+        <div style="text-align:center;background:var(--green-50);border-radius:8px;padding:10px">
+          <div style="font-size:10px;color:var(--gray-500);margin-bottom:2px">Total</div>
+          <div style="font-size:20px;font-weight:700;color:var(--green-600)">${formatBRL(c.total)}</div>
         </div>
-        ${calc.absentCount > 0 ? `<div style="grid-column:1/-1; text-align:center; background:var(--red-50); border-radius:8px; padding:8px; font-size:13px; color:var(--red-600);">
-          ${calc.absentCount} falta(s) descontada(s) · ${formatBRL(calc.absentCount * state.valorDia)} a menos
-        </div>` : ''}
-      </div>
-    `;
-  } else {
-    infoBox.style.display = 'none';
-  }
+        ${c.absentCount>0?`<div style="grid-column:1/-1;text-align:center;background:var(--red-50);border-radius:8px;padding:8px;font-size:12px;color:var(--red-600)">
+          ${c.absentCount} falta(s) · ${formatBRL(c.absentCount*(getPass(currentPassId)?.valorDia||11))} a menos
+        </div>`:''}
+      </div>`;
+  } else { info.style.display='none'; }
 }
 
-function toggleDay(y, m, d) {
-  if (isWeekend(y, m, d)) return;
-  const absences = getAbsences(y, m);
-  const isAbsent = absences.includes(d);
-  setAbsence(y, m, d, !isAbsent);
+function toggleDay(y,m,d) {
+  const abs = getAbsences(currentPassId,y,m);
+  const isAbs = abs.includes(d);
+  setAbsence(currentPassId,y,m,d,!isAbs);
   renderCalendar();
   renderHeader();
-  renderHistory();
-  showToast(isAbsent ? '✅ Dia restaurado' : '❌ Dia marcado como falta');
+  showToast(isAbs?'✅ Dia restaurado':'❌ Marcado como falta');
+}
+
+function renderAbast() {
+  // saldo box
+  const passTotal = state.passageiros.reduce((s,p)=>s+totalPassageiro(p.id),0);
+  const gastosTotal = totalAbastecimentos();
+  const saldo = passTotal - gastosTotal;
+  document.getElementById('saldo-box').innerHTML = `
+    <div style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:8px">Balanço geral</div>
+    <div class="saldo-box-row">
+      <span class="lbl">Total de passagens</span>
+      <span class="val green">${formatBRL(passTotal)}</span>
+    </div>
+    <div class="saldo-box-row">
+      <span class="lbl">Total abastecimentos</span>
+      <span class="val red">− ${formatBRL(gastosTotal)}</span>
+    </div>
+    <div class="saldo-box-row total-row">
+      <span class="lbl">Saldo final</span>
+      <span class="val ${saldo>=0?'green':'red'}">${formatBRL(saldo)}</span>
+    </div>
+  `;
+
+  const list = document.getElementById('abast-list');
+  if(state.abastecimentos.length===0) {
+    list.innerHTML='<div class="empty-state">⛽<br>Nenhum abastecimento registrado</div>';
+    return;
+  }
+  const sorted = [...state.abastecimentos].sort((a,b)=>b.data.localeCompare(a.data));
+  list.innerHTML = sorted.map(a=>`
+    <div class="abast-item">
+      <div class="abast-icon">⛽</div>
+      <div class="abast-info">
+        <div class="abast-desc">${a.desc||'Abastecimento'}</div>
+        <div class="abast-date">${formatDate(a.data)}</div>
+      </div>
+      <div class="abast-val">${formatBRL(a.valor)}</div>
+      <button class="abast-del" onclick="deleteAbast('${a.id}')">🗑</button>
+    </div>
+  `).join('');
 }
 
 function renderHistory() {
-  const months = getMonthsRange();
-  const now = new Date();
+  const months = getMonthsRange(currentPassId);
   const list = document.getElementById('month-list');
   list.innerHTML = '';
-
-  [...months].reverse().forEach(({ y, m }) => {
-    const calc = calcMonth(y, m);
-    const isCur = calc.isCurrentMonth;
-    const row = document.createElement('div');
-    row.className = 'month-row' + (isCur ? ' current-month' : '');
-    row.innerHTML = `
-      <div class="month-row-left">
-        <div class="month-row-name">${MONTHS_PT[m]} ${y}${isCur ? ' <span style="font-size:10px;background:var(--blue-100);color:var(--blue-700);padding:2px 6px;border-radius:10px;font-weight:600;">atual</span>' : ''}</div>
-        <div class="month-row-meta">${calc.effectiveDays} dias trabalhados · ${calc.workdays} úteis</div>
+  if(months.length===0) { list.innerHTML='<div class="empty-state">Nenhum histórico</div>'; return; }
+  [...months].reverse().forEach(({y,m})=>{
+    const c = calcMonth(currentPassId,y,m);
+    if(!c) return;
+    const row=document.createElement('div');
+    row.className='month-row'+(c.isCur?' current-month':'');
+    row.innerHTML=`
+      <div>
+        <div class="month-row-name">${MONTHS_PT[m]} ${y}${c.isCur?' <span style="font-size:10px;background:var(--blue-100);color:var(--blue-700);padding:2px 6px;border-radius:10px">atual</span>':''}</div>
+        <div class="month-row-meta">${c.worked} dias trabalhados · ${c.workdays} úteis</div>
       </div>
-      <div class="month-row-right">
-        <div class="month-row-total">${formatBRL(calc.total)}</div>
-        ${calc.absentCount > 0 ? `<div class="month-row-absent">-${calc.absentCount} falta(s)</div>` : ''}
+      <div>
+        <div class="month-row-total">${formatBRL(c.total)}</div>
+        ${c.absentCount>0?`<div class="month-row-absent">−${c.absentCount} falta(s)</div>`:''}
       </div>
     `;
-    row.addEventListener('click', () => {
-      viewMonth = m; viewYear = y;
-      setView('cal');
-    });
+    row.onclick=()=>{ viewMonth=m; viewYear=y; setView('cal'); };
     list.appendChild(row);
   });
 }
 
+function renderGeral() {
+  const el = document.getElementById('resumo-geral');
+  el.innerHTML='';
+  state.passageiros.forEach(p=>{
+    const tot = totalPassageiro(p.id);
+    const now = new Date();
+    const c = calcMonth(p.id, now.getFullYear(), now.getMonth());
+    const div=document.createElement('div');
+    div.className='resumo-pass';
+    div.innerHTML=`
+      <div class="resumo-pass-header">
+        <div class="resumo-pass-nome">👤 ${p.nome}</div>
+        <div class="resumo-pass-total">${formatBRL(tot)}</div>
+      </div>
+      <div class="resumo-pass-detail">R$ ${p.valorDia.toFixed(2)}/dia · desde ${MONTHS_PT[p.inicioMes]} ${p.inicioAno}</div>
+      ${c?`<div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gray-500)">
+        <span>Mês atual: <strong style="color:var(--blue-700)">${formatBRL(c.total)}</strong></span>
+        <span>${c.worked} dias · ${c.absentCount} falta(s)</span>
+      </div>`:''}
+    `;
+    div.onclick=()=>{ currentPassId=p.id; setView('cal'); };
+    el.appendChild(div);
+  });
+
+  // total geral
+  const passTotal = state.passageiros.reduce((s,p)=>s+totalPassageiro(p.id),0);
+  const gastosTotal = totalAbastecimentos();
+  const saldo = passTotal - gastosTotal;
+  const div2=document.createElement('div');
+  div2.className='saldo-box';
+  div2.style.marginTop='14px';
+  div2.innerHTML=`
+    <div style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:8px">Balanço consolidado</div>
+    <div class="saldo-box-row"><span class="lbl">Total passagens (todos)</span><span class="val green">${formatBRL(passTotal)}</span></div>
+    <div class="saldo-box-row"><span class="lbl">Total abastecimentos</span><span class="val red">− ${formatBRL(gastosTotal)}</span></div>
+    <div class="saldo-box-row total-row"><span class="lbl">Saldo</span><span class="val ${saldo>=0?'green':'red'}">${formatBRL(saldo)}</span></div>
+  `;
+  el.appendChild(div2);
+}
+
+/* ── PASSAGEIROS ── */
+function openPassSheet() {
+  const list = document.getElementById('pass-list-content');
+  list.innerHTML = state.passageiros.map(p=>`
+    <div class="pass-list-item">
+      <div class="pass-list-nome">👤 ${p.nome} <span style="font-size:11px;color:var(--gray-400)">· R$${p.valorDia}/dia</span></div>
+      <div class="pass-list-actions">
+        <button class="pill-btn" onclick="openEditPass('${p.id}')">✏️ Editar</button>
+      </div>
+    </div>
+  `).join('');
+  const now = new Date();
+  document.getElementById('input-novo-inicio').value =
+    `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('input-novo-pass').value='';
+  document.getElementById('input-novo-valor').value='11';
+  document.getElementById('pass-overlay').classList.add('open');
+}
+
+function addPassageiro() {
+  const nome = document.getElementById('input-novo-pass').value.trim();
+  if(!nome) { showToast('⚠️ Informe o nome'); return; }
+  const val = parseFloat(document.getElementById('input-novo-valor').value)||11;
+  const inicio = document.getElementById('input-novo-inicio').value;
+  const now = new Date();
+  let inicioMes=now.getMonth(), inicioAno=now.getFullYear();
+  if(inicio) { const [y,m]=inicio.split('-').map(Number); inicioAno=y; inicioMes=m-1; }
+  state.passageiros.push({ id:uid(), nome, valorDia:val, inicioMes, inicioAno });
+  save();
+  document.getElementById('pass-overlay').classList.remove('open');
+  currentPassId = state.passageiros[state.passageiros.length-1].id;
+  renderAll();
+  showToast('✅ Passageiro adicionado');
+}
+
+function openEditPass(id) {
+  const p = getPass(id);
+  if(!p) return;
+  document.getElementById('edit-pass-id').value = id;
+  document.getElementById('edit-pass-nome').value = p.nome;
+  document.getElementById('edit-pass-valor').value = p.valorDia;
+  document.getElementById('edit-pass-inicio').value =
+    `${p.inicioAno}-${String(p.inicioMes+1).padStart(2,'0')}`;
+  document.getElementById('pass-overlay').classList.remove('open');
+  document.getElementById('edit-pass-overlay').classList.add('open');
+}
+
+function savePassageiro() {
+  const id = document.getElementById('edit-pass-id').value;
+  const p = getPass(id);
+  if(!p) return;
+  p.nome = document.getElementById('edit-pass-nome').value.trim()||p.nome;
+  p.valorDia = parseFloat(document.getElementById('edit-pass-valor').value)||p.valorDia;
+  const inicio = document.getElementById('edit-pass-inicio').value;
+  if(inicio) { const [y,m]=inicio.split('-').map(Number); p.inicioAno=y; p.inicioMes=m-1; }
+  save();
+  document.getElementById('edit-pass-overlay').classList.remove('open');
+  renderAll();
+  showToast('✅ Passageiro atualizado');
+}
+
+function deletePassageiro() {
+  if(state.passageiros.length<=1) { showToast('⚠️ Precisa ter ao menos 1 passageiro'); return; }
+  const id = document.getElementById('edit-pass-id').value;
+  if(!confirm('Excluir este passageiro e todos os seus dados?')) return;
+  state.passageiros = state.passageiros.filter(p=>p.id!==id);
+  delete state.absences[id];
+  save();
+  currentPassId = state.passageiros[0].id;
+  document.getElementById('edit-pass-overlay').classList.remove('open');
+  renderAll();
+  showToast('🗑 Passageiro excluído');
+}
+
+/* ── ABASTECIMENTO ── */
+function openAbastSheet() {
+  const now = new Date();
+  document.getElementById('abast-data').value =
+    `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  document.getElementById('abast-desc').value='';
+  document.getElementById('abast-valor').value='';
+  document.getElementById('abast-overlay').classList.add('open');
+}
+
+function saveAbast() {
+  const val = parseFloat(document.getElementById('abast-valor').value);
+  if(!val||val<=0) { showToast('⚠️ Informe o valor'); return; }
+  const desc = document.getElementById('abast-desc').value.trim();
+  const data = document.getElementById('abast-data').value;
+  state.abastecimentos.push({ id:uid(), desc, valor:val, data });
+  save();
+  document.getElementById('abast-overlay').classList.remove('open');
+  renderAll();
+  showToast('✅ Abastecimento registrado');
+}
+
+function deleteAbast(id) {
+  if(!confirm('Excluir este abastecimento?')) return;
+  state.abastecimentos = state.abastecimentos.filter(a=>a.id!==id);
+  save();
+  renderAbast();
+  renderHeader();
+  showToast('🗑 Removido');
+}
+
+/* ── SETTINGS ── */
+function openSettings() {
+  document.getElementById('cfg-nome').value = state.nomeAdmin||'';
+  document.getElementById('settings-overlay').classList.add('open');
+}
+function saveSettings() {
+  state.nomeAdmin = document.getElementById('cfg-nome').value.trim();
+  save();
+  document.getElementById('settings-overlay').classList.remove('open');
+  renderAll();
+  showToast('✅ Salvo');
+}
+function resetTudo() {
+  if(!confirm('Apagar TODOS os dados? Isso não pode ser desfeito.')) return;
+  localStorage.removeItem(SK);
+  location.reload();
+}
+
+/* ── UI ── */
 function setView(v) {
-  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
-  document.getElementById('view-' + (v === 'cal' ? 'cal' : 'hist')).classList.add('active');
-  document.getElementById('tab-' + (v === 'cal' ? 'cal' : 'hist')).classList.add('active');
-  if (v === 'hist') renderHistory();
-  if (v === 'cal') renderCalendar();
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('tab-'+v).classList.add('active');
+  const fab = document.getElementById('fab');
+  if(v==='abast') { fab.textContent='⛽'; fab.style.display='flex'; }
+  else if(v==='cal') { fab.textContent='＋'; fab.style.display='flex'; }
+  else fab.style.display='none';
+  renderAll();
+}
+
+function fabAction() {
+  if(currentView==='abast') openAbastSheet();
 }
 
 function changeMonth(dir) {
-  viewMonth += dir;
-  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  viewMonth+=dir;
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  if(viewMonth>11){viewMonth=0;viewYear++;}
   renderCalendar();
 }
 
-function openSettings() {
-  document.getElementById('input-valor').value = state.valorDia;
-  document.getElementById('input-nome').value = state.nome;
-  document.getElementById('input-inicio').value = `${state.inicioAno}-${String(state.inicioMes + 1).padStart(2,'0')}`;
-  document.getElementById('settings-overlay').classList.add('open');
-}
-
-function closeSettings(e) {
-  if (e.target === document.getElementById('settings-overlay')) {
-    document.getElementById('settings-overlay').classList.remove('open');
-  }
-}
-
-function saveSettings() {
-  const val = parseFloat(document.getElementById('input-valor').value);
-  if (!isNaN(val) && val > 0) state.valorDia = val;
-  state.nome = document.getElementById('input-nome').value.trim();
-  const inicio = document.getElementById('input-inicio').value;
-  if (inicio) {
-    const [y, m] = inicio.split('-').map(Number);
-    state.inicioAno = y;
-    state.inicioMes = m - 1;
-  }
-  saveState();
-  document.getElementById('settings-overlay').classList.remove('open');
-  renderHeader();
-  renderCalendar();
-  renderHistory();
-  showToast('✅ Configurações salvas');
+function closeOverlay(id, e) {
+  if(e.target===document.getElementById(id))
+    document.getElementById(id).classList.remove('open');
 }
 
 function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
 }
 
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('install-banner').style.display = 'flex';
+/* ── PWA ── */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').style.display='flex';
 });
-window.addEventListener('appinstalled', () => {
-  document.getElementById('install-banner').style.display = 'none';
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install-banner').style.display='none';
 });
-
 function installApp() {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(() => {
-      deferredPrompt = null;
-      document.getElementById('install-banner').style.display = 'none';
-    });
-  }
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{deferredPrompt=null;}); }
 }
-function hideBanner() {
-  document.getElementById('install-banner').style.display = 'none';
-}
+function hideBanner() { document.getElementById('install-banner').style.display='none'; }
 
+/* ── INIT ── */
 function init() {
-  loadState();
-  const now = new Date();
-  viewMonth = now.getMonth();
-  viewYear = now.getFullYear();
-  renderHeader();
-  renderCalendar();
+  load();
+  const now=new Date();
+  viewMonth=now.getMonth(); viewYear=now.getFullYear();
+  renderAll();
 }
-
 init();
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register(new URL('sw.js', window.location.href).href).catch(() => {});
+if('serviceWorker' in navigator) {
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register(new URL('sw.js',window.location.href).href).catch(()=>{});
   });
 }
 </script>
