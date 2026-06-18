@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a56db">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Passagem">
+<meta name="description" content="Controle de vale-transporte">
+<title>Passagem Diária</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-50: #eff6ff;
+    --blue-100: #dbeafe;
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+    --blue-700: #1d4ed8;
+    --blue-800: #1e40af;
+    --green-50: #f0fdf4;
+    --green-500: #22c55e;
+    --green-600: #16a34a;
+    --red-50: #fef2f2;
+    --red-400: #f87171;
+    --red-500: #ef4444;
+    --red-600: #dc2626;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --daily-rate: 11;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-800);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--blue-600);
+    color: white;
+    padding: 16px 20px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-md);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .app-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+  .app-subtitle {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-top: 1px;
+  }
+  .settings-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .settings-btn:active { background: rgba(255,255,255,0.25); }
+
+  /* SUMMARY CARDS */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .card {
+    background: rgba(255,255,255,0.15);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    backdrop-filter: blur(8px);
+  }
+  .card-label {
+    font-size: 11px;
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+  .card-value {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .card-sub {
+    font-size: 11px;
+    opacity: 0.65;
+    margin-top: 2px;
+  }
+  .card.highlight {
+    background: rgba(255,255,255,0.25);
+    grid-column: 1 / -1;
+  }
+  .card.highlight .card-value {
+    font-size: 28px;
+    color: #bbf7d0;
+  }
+
+  /* MAIN */
+  .main { padding: 16px; }
+
+  /* MONTH NAV */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .nav-btn {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200);
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray-600);
+    transition: background 0.15s;
+  }
+  .nav-btn:active { background: var(--gray-200); }
+  .month-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-800);
+    text-transform: capitalize;
+  }
+
+  /* CALENDAR */
+  .calendar-wrap {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .cal-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 8px;
+  }
+  .cal-dow {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    padding: 4px 0;
+  }
+  .cal-dow.weekend { color: var(--red-400); }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s;
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    border: 2px solid transparent;
+  }
+  .cal-day:empty { cursor: default; }
+  .cal-day.workday {
+    background: var(--blue-50);
+    color: var(--blue-700);
+    border-color: var(--blue-100);
+  }
+  .cal-day.workday:active { transform: scale(0.92); }
+  .cal-day.absent {
+    background: var(--red-50);
+    color: var(--red-600);
+    border-color: #fecaca;
+    text-decoration: line-through;
+  }
+  .cal-day.weekend {
+    color: var(--gray-300);
+    background: transparent;
+    cursor: default;
+    font-size: 12px;
+  }
+  .cal-day.today {
+    border-color: var(--blue-500);
+    font-weight: 700;
+  }
+  .cal-day.today.workday { border-color: var(--blue-600); }
+  .cal-day.past-workday {
+    background: var(--green-50);
+    color: var(--green-600);
+    border-color: #bbf7d0;
+  }
+  .cal-day.future {
+    background: var(--gray-50);
+    color: var(--gray-400);
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gray-100);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--gray-500);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    border: 1.5px solid;
+  }
+
+  /* MONTH LIST */
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    margin-top: 16px;
+    padding: 0 4px;
+  }
+  .month-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .month-row {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: background 0.12s;
+    border-left: 3px solid transparent;
+  }
+  .month-row:active { background: var(--gray-50); }
+  .month-row.current-month { border-left-color: var(--blue-500); }
+  .month-row-left {}
+  .month-row-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-800);
+    text-transform: capitalize;
+  }
+  .month-row-meta {
+    font-size: 11px;
+    color: var(--gray-400);
+    margin-top: 1px;
+  }
+  .month-row-right {
+    text-align: right;
+  }
+  .month-row-total {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--blue-700);
+  }
+  .month-row-absent {
+    font-size: 11px;
+    color: var(--red-500);
+    margin-top: 1px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 0 8px;
+    font-size: 10px;
+    color: var(--gray-400);
+    cursor: pointer;
+    transition: color 0.12s;
+    border: none;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-tab.active { color: var(--blue-600); }
+  .nav-icon { font-size: 22px; line-height: 1; }
+
+  /* MODAL / SETTINGS */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: flex-end;
+  }
+  .overlay.open { display: flex; }
+  .sheet {
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 36px; height: 4px;
+    background: var(--gray-200);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .sheet-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 16px;
+  }
+  .field-label {
+    font-size: 13px;
+    color: var(--gray-500);
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+  .field-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    color: var(--gray-800);
+    outline: none;
+    transition: border-color 0.15s;
+    background: white;
+  }
+  .field-input:focus { border-color: var(--blue-500); }
+  .btn-primary {
+    background: var(--blue-600);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background 0.15s;
+  }
+  .btn-primary:active { background: var(--blue-700); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--gray-800);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.2s;
+    z-index: 300;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* TABS VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    background: linear-gradient(135deg, var(--blue-600), var(--blue-800));
+    color: white;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-md);
+  }
+  .install-icon { font-size: 28px; flex-shrink: 0; }
+  .install-text { flex: 1; }
+  .install-text h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .install-text p { font-size: 12px; opacity: 0.8; }
+  .install-btn {
+    background: white;
+    color: var(--blue-700);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .install-close {
+    background: none; border: none; color: white; opacity: 0.6;
+    font-size: 18px; cursor: pointer; padding: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">🚌 Passagem</div>
+      <div class="app-subtitle" id="header-subtitle">Carregando...</div>
+    </div>
+    <button class="settings-btn" onclick="openSettings()" aria-label="Configurações">⚙️</button>
+  </div>
+  <div class="summary" id="summary-cards">
+    <div class="card highlight">
+      <div class="card-label">Saldo do mês atual</div>
+      <div class="card-value" id="card-saldo">R$ 0,00</div>
+      <div class="card-sub" id="card-saldo-sub">calculando...</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Dias trabalhados</div>
+      <div class="card-value" id="card-dias">0</div>
+      <div class="card-sub" id="card-dias-sub">de 0 úteis</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Faltas este mês</div>
+      <div class="card-value" id="card-faltas">0</div>
+      <div class="card-sub">dias marcados</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- VIEW: CALENDÁRIO -->
+  <div class="view active" id="view-cal">
+
+    <div id="install-banner" class="install-banner" style="display:none">
+      <div class="install-icon">📱</div>
+      <div class="install-text">
+        <h3>Instalar no celular</h3>
+        <p>Acesso rápido como um app nativo</p>
+      </div>
+      <button class="install-btn" onclick="installApp()">Instalar</button>
+      <button class="install-close" onclick="hideBanner()">✕</button>
+    </div>
+
+    <div class="month-nav">
+      <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+      <div class="month-title" id="month-title">Junho 2025</div>
+      <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+    </div>
+
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <div class="cal-dow">D</div>
+        <div class="cal-dow">S</div>
+        <div class="cal-dow">T</div>
+        <div class="cal-dow">Q</div>
+        <div class="cal-dow">Q</div>
+        <div class="cal-dow">S</div>
+        <div class="cal-dow weekend">S</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green-50);border-color:#bbf7d0"></div> Trabalhado</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue-50);border-color:var(--blue-100)"></div> Futuro</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red-50);border-color:#fecaca"></div> Falta</div>
+      </div>
+    </div>
+
+    <!-- info do mês selecionado (quando não é o atual) -->
+    <div id="month-info-box" style="display:none; background:white; border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow); margin-bottom:12px;">
+      <div style="font-size:13px; color:var(--gray-500); margin-bottom:6px;">Resumo do mês</div>
+      <div id="month-info-content"></div>
+    </div>
+
+  </div>
+
+  <!-- VIEW: HISTÓRICO -->
+  <div class="view" id="view-hist">
+    <div class="section-title">Todos os meses</div>
+    <div class="month-list" id="month-list"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-tab active" id="tab-cal" onclick="setView('cal')">
+    <span class="nav-icon">📅</span>
+    <span>Calendário</span>
+  </button>
+  <button class="nav-tab" id="tab-hist" onclick="setView('hist')">
+    <span class="nav-icon">📊</span>
+    <span>Histórico</span>
+  </button>
+</div>
+
+<!-- SETTINGS SHEET -->
+<div class="overlay" id="settings-overlay" onclick="closeSettings(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Configurações</div>
+    <div class="field-label">Valor por dia (R$)</div>
+    <input class="field-input" type="number" id="input-valor" step="0.01" placeholder="11.00">
+    <div class="field-label">Seu nome (opcional)</div>
+    <input class="field-input" type="text" id="input-nome" placeholder="Ex: João">
+    <div class="field-label">Data de início do trabalho</div>
+    <input class="field-input" type="month" id="input-inicio">
+    <button class="btn-primary" onclick="saveSettings()">Salvar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'passagem_v1';
+
+let state = {
+  valorDia: 11,
+  nome: '',
+  inicioMes: null,
+  inicioAno: null,
+  absences: {}
+};
+
+let viewMonth, viewYear;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch(e) {}
+  const now = new Date();
+  if (!state.inicioMes) {
+    state.inicioMes = now.getMonth();
+    state.inicioAno = now.getFullYear();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function isWeekend(y, m, d) {
+  const dow = new Date(y, m, d).getDay();
+  return dow === 0 || dow === 6;
+}
+
+function daysInMonth(y, m) {
+  return new Date(y, m + 1, 0).getDate();
+}
+
+function getWorkdays(y, m) {
+  const total = daysInMonth(y, m);
+  let count = 0;
+  for (let d = 1; d <= total; d++) if (!isWeekend(y, m, d)) count++;
+  return count;
+}
+
+function getAbsences(y, m) {
+  const key = `${y}-${String(m+1).padStart(2,'0')}`;
+  return state.absences[key] || [];
+}
+
+function setAbsence(y, m, d, absent) {
+  const key = `${y}-${String(m+1).padStart(2,'0')}`;
+  if (!state.absences[key]) state.absences[key] = [];
+  const arr = state.absences[key];
+  const idx = arr.indexOf(d);
+  if (absent && idx === -1) arr.push(d);
+  if (!absent && idx > -1) arr.splice(idx, 1);
+  saveState();
+}
+
+function formatBRL(val) {
+  return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function getMonthsRange() {
+  const now = new Date();
+  const result = [];
+  let y = state.inicioAno, m = state.inicioMes;
+  const maxY = now.getFullYear(), maxM = now.getMonth();
+  while (y < maxY || (y === maxY && m <= maxM)) {
+    result.push({ y, m });
+    m++;
+    if (m > 11) { m = 0; y++; }
+  }
+  return result;
+}
+
+function calcMonth(y, m) {
+  const now = new Date();
+  const isCurrentMonth = (y === now.getFullYear() && m === now.getMonth());
+  const workdays = getWorkdays(y, m);
+  const absences = getAbsences(y, m);
+  const absentCount = absences.filter(d => !isWeekend(y, m, d)).length;
+  let effectiveDays;
+  if (isCurrentMonth) {
+    const today = now.getDate();
+    let worked = 0;
+    for (let d = 1; d <= today; d++) {
+      if (!isWeekend(y, m, d) && !absences.includes(d)) worked++;
+    }
+    effectiveDays = worked;
+  } else {
+    effectiveDays = workdays - absentCount;
+  }
+  return {
+    workdays,
+    absentCount,
+    effectiveDays,
+    total: effectiveDays * state.valorDia,
+    isCurrentMonth
+  };
+}
+
+function renderHeader() {
+  const now = new Date();
+  const { effectiveDays, workdays, absentCount, total } = calcMonth(now.getFullYear(), now.getMonth());
+  const workedSoFar = effectiveDays;
+  const remaining = workdays - workedSoFar - absentCount;
+
+  document.getElementById('card-saldo').textContent = formatBRL(total);
+  document.getElementById('card-saldo-sub').textContent = `até hoje · ${MONTHS_PT[now.getMonth()].toLowerCase()}`;
+  document.getElementById('card-dias').textContent = workedSoFar;
+  document.getElementById('card-dias-sub').textContent = `de ${workdays} úteis`;
+  document.getElementById('card-faltas').textContent = absentCount;
+  document.getElementById('header-subtitle').textContent = state.nome ? `Olá, ${state.nome}!` : 'Controle de passagem';
+}
+
+function renderCalendar() {
+  const now = new Date();
+  const y = viewYear, m = viewMonth;
+  const firstDow = new Date(y, m, 1).getDay();
+  const total = daysInMonth(y, m);
+  const absences = getAbsences(y, m);
+  const isCurrentMonth = (y === now.getFullYear() && m === now.getMonth());
+  const today = now.getDate();
+
+  document.getElementById('month-title').textContent = `${MONTHS_PT[m]} ${y}`;
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < firstDow; i++) {
+    const blank = document.createElement('div');
+    blank.className = 'cal-day';
+    grid.appendChild(blank);
+  }
+
+  for (let d = 1; d <= total; d++) {
+    const cell = document.createElement('div');
+    cell.textContent = d;
+
+    if (isWeekend(y, m, d)) {
+      cell.className = 'cal-day weekend';
+    } else {
+      const isAbsent = absences.includes(d);
+      const isPast = isCurrentMonth ? d < today : true;
+      const isFuture = isCurrentMonth ? d > today : false;
+      const isToday = isCurrentMonth && d === today;
+
+      let cls = 'cal-day';
+      if (isToday) cls += ' today';
+      if (isAbsent) {
+        cls += ' absent';
+      } else if (isFuture) {
+        cls += ' future workday';
+      } else if (isPast || isToday) {
+        cls += ' past-workday workday';
+      } else {
+        cls += ' workday';
+      }
+      cell.className = cls;
+
+      const _d = d, _y = y, _m = m;
+      cell.addEventListener('click', () => toggleDay(_y, _m, _d));
+    }
+    grid.appendChild(cell);
+  }
+
+  const calc = calcMonth(y, m);
+  const infoBox = document.getElementById('month-info-box');
+  if (!isCurrentMonth) {
+    infoBox.style.display = 'block';
+    document.getElementById('month-info-content').innerHTML = `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div style="text-align:center; background:var(--blue-50); border-radius:8px; padding:10px;">
+          <div style="font-size:11px; color:var(--gray-500); margin-bottom:2px;">Dias pagos</div>
+          <div style="font-size:20px; font-weight:700; color:var(--blue-700)">${calc.effectiveDays}</div>
+        </div>
+        <div style="text-align:center; background:var(--green-50); border-radius:8px; padding:10px;">
+          <div style="font-size:11px; color:var(--gray-500); margin-bottom:2px;">Total</div>
+          <div style="font-size:20px; font-weight:700; color:var(--green-600)">${formatBRL(calc.total)}</div>
+        </div>
+        ${calc.absentCount > 0 ? `<div style="grid-column:1/-1; text-align:center; background:var(--red-50); border-radius:8px; padding:8px; font-size:13px; color:var(--red-600);">
+          ${calc.absentCount} falta(s) descontada(s) · ${formatBRL(calc.absentCount * state.valorDia)} a menos
+        </div>` : ''}
+      </div>
+    `;
+  } else {
+    infoBox.style.display = 'none';
+  }
+}
+
+function toggleDay(y, m, d) {
+  if (isWeekend(y, m, d)) return;
+  const absences = getAbsences(y, m);
+  const isAbsent = absences.includes(d);
+  setAbsence(y, m, d, !isAbsent);
+  renderCalendar();
+  renderHeader();
+  renderHistory();
+  showToast(isAbsent ? '✅ Dia restaurado' : '❌ Dia marcado como falta');
+}
+
+function renderHistory() {
+  const months = getMonthsRange();
+  const now = new Date();
+  const list = document.getElementById('month-list');
+  list.innerHTML = '';
+
+  [...months].reverse().forEach(({ y, m }) => {
+    const calc = calcMonth(y, m);
+    const isCur = calc.isCurrentMonth;
+    const row = document.createElement('div');
+    row.className = 'month-row' + (isCur ? ' current-month' : '');
+    row.innerHTML = `
+      <div class="month-row-left">
+        <div class="month-row-name">${MONTHS_PT[m]} ${y}${isCur ? ' <span style="font-size:10px;background:var(--blue-100);color:var(--blue-700);padding:2px 6px;border-radius:10px;font-weight:600;">atual</span>' : ''}</div>
+        <div class="month-row-meta">${calc.effectiveDays} dias trabalhados · ${calc.workdays} úteis</div>
+      </div>
+      <div class="month-row-right">
+        <div class="month-row-total">${formatBRL(calc.total)}</div>
+        ${calc.absentCount > 0 ? `<div class="month-row-absent">-${calc.absentCount} falta(s)</div>` : ''}
+      </div>
+    `;
+    row.addEventListener('click', () => {
+      viewMonth = m; viewYear = y;
+      setView('cal');
+    });
+    list.appendChild(row);
+  });
+}
+
+function setView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + (v === 'cal' ? 'cal' : 'hist')).classList.add('active');
+  document.getElementById('tab-' + (v === 'cal' ? 'cal' : 'hist')).classList.add('active');
+  if (v === 'hist') renderHistory();
+  if (v === 'cal') renderCalendar();
+}
+
+function changeMonth(dir) {
+  viewMonth += dir;
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  renderCalendar();
+}
+
+function openSettings() {
+  document.getElementById('input-valor').value = state.valorDia;
+  document.getElementById('input-nome').value = state.nome;
+  document.getElementById('input-inicio').value = `${state.inicioAno}-${String(state.inicioMes + 1).padStart(2,'0')}`;
+  document.getElementById('settings-overlay').classList.add('open');
+}
+
+function closeSettings(e) {
+  if (e.target === document.getElementById('settings-overlay')) {
+    document.getElementById('settings-overlay').classList.remove('open');
+  }
+}
+
+function saveSettings() {
+  const val = parseFloat(document.getElementById('input-valor').value);
+  if (!isNaN(val) && val > 0) state.valorDia = val;
+  state.nome = document.getElementById('input-nome').value.trim();
+  const inicio = document.getElementById('input-inicio').value;
+  if (inicio) {
+    const [y, m] = inicio.split('-').map(Number);
+    state.inicioAno = y;
+    state.inicioMes = m - 1;
+  }
+  saveState();
+  document.getElementById('settings-overlay').classList.remove('open');
+  renderHeader();
+  renderCalendar();
+  renderHistory();
+  showToast('✅ Configurações salvas');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').style.display = 'none';
+    });
+  }
+}
+function hideBanner() {
+  document.getElementById('install-banner').style.display = 'none';
+}
+
+function init() {
+  loadState();
+  const now = new Date();
+  viewMonth = now.getMonth();
+  viewYear = now.getFullYear();
+  renderHeader();
+  renderCalendar();
+}
+
+init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
