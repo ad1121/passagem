@@ -521,7 +521,7 @@
 
     <div class="calendar-wrap">
       <div class="cal-header">
-        <div class="cal-dow">D</div>
+        <div class="cal-dow weekend">D</div>
         <div class="cal-dow">S</div>
         <div class="cal-dow">T</div>
         <div class="cal-dow">Q</div>
@@ -667,34 +667,42 @@ function calcMonth(y, m) {
   const workdays = getWorkdays(y, m);
   const absences = getAbsences(y, m);
   const absentCount = absences.filter(d => !isWeekend(y, m, d)).length;
-  let effectiveDays;
+  let workedDays = 0;
+  let futureDays = 0;
   if (isCurrentMonth) {
     const today = now.getDate();
-    let worked = 0;
-    for (let d = 1; d <= today; d++) {
-      if (!isWeekend(y, m, d) && !absences.includes(d)) worked++;
+    for (let d = 1; d <= daysInMonth(y, m); d++) {
+      if (isWeekend(y, m, d)) continue;
+      if (d <= today) {
+        if (!absences.includes(d)) workedDays++;
+      } else {
+        futureDays++;
+      }
     }
-    effectiveDays = worked;
   } else {
-    effectiveDays = workdays - absentCount;
+    workedDays = workdays - absentCount;
   }
   return {
     workdays,
     absentCount,
-    effectiveDays,
-    total: effectiveDays * state.valorDia,
+    effectiveDays: workedDays,
+    futureDays,
+    total: workedDays * state.valorDia,
+    totalEstimado: (workedDays + futureDays) * state.valorDia,
     isCurrentMonth
   };
 }
 
 function renderHeader() {
   const now = new Date();
-  const { effectiveDays, workdays, absentCount, total } = calcMonth(now.getFullYear(), now.getMonth());
+  const { effectiveDays, workdays, absentCount, total, futureDays, totalEstimado } = calcMonth(now.getFullYear(), now.getMonth());
   const workedSoFar = effectiveDays;
-  const remaining = workdays - workedSoFar - absentCount;
 
   document.getElementById('card-saldo').textContent = formatBRL(total);
-  document.getElementById('card-saldo-sub').textContent = `até hoje · ${MONTHS_PT[now.getMonth()].toLowerCase()}`;
+  const estimado = totalEstimado || total;
+  document.getElementById('card-saldo-sub').textContent = futureDays > 0
+    ? `até hoje · estimativa: ${formatBRL(estimado)}`
+    : `mês completo · ${MONTHS_PT[now.getMonth()].toLowerCase()}`;
   document.getElementById('card-dias').textContent = workedSoFar;
   document.getElementById('card-dias-sub').textContent = `de ${workdays} úteis`;
   document.getElementById('card-faltas').textContent = absentCount;
@@ -906,7 +914,7 @@ init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register(new URL('sw.js', window.location.href).href).catch(() => {});
   });
 }
 </script>
