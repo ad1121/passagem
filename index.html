@@ -923,9 +923,43 @@ function init() {
 }
 init();
 
-if('serviceWorker' in navigator) {
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register(new URL('sw.js',window.location.href).href).catch(()=>{});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      // Limpa todos os caches antigos antes de registrar
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+
+      const reg = await navigator.serviceWorker.register(
+        new URL('sw.js', window.location.href).href,
+        { updateViaCache: 'none' }
+      );
+
+      // Força update imediato se houver novo SW esperando
+      reg.addEventListener('updatefound', () => {
+        const newSW = reg.installing;
+        newSW.addEventListener('statechange', () => {
+          if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+            newSW.postMessage({ type: 'SKIP_WAITING' });
+            window.location.reload();
+          }
+        });
+      });
+
+      // Se já tem SW em espera agora
+      if (reg.waiting) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        window.location.reload();
+      }
+    } catch (e) {
+      console.warn('SW error:', e);
+    }
+  });
+
+  // Recarrega quando novo SW tomar controle
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) { refreshing = true; window.location.reload(); }
   });
 }
 </script>
